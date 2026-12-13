@@ -1,0 +1,11 @@
+# Cloudflare Pages 响应头（构建时随 static/ 一起进产物；GitHub Pages 会忽略它）
+# 语法：路径 -> 缩进的 Header 行；通配符最后写。
+
+/_app/immutable/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+  X-Frame-Options: DENY
