@@ -1,0 +1,123 @@
+/*
+ * 正文：思源黑体（Source Han Sans SC / Noto Sans SC）。
+ *
+ * 字体文件来自 @fontsource/noto-sans-sc 的 chinese-simplified 子集：
+ * 只引用 woff2，且不 @import 包内 CSS（那份 CSS 同时声明了 woff，
+ * 三个字重会让构建产物多出约 4.5MB；全量 subset 更大）。
+ * Vite 会把 woff2 指纹化到 build/_app/immutable/assets/，
+ * 由 EdgeOne Pages 按 /_app/immutable/* 的 immutable 缓存头下发。
+ *
+ * 族名取 SourceHanSans；local() 优先使用设备上已安装的思源黑体 /
+ * Noto Sans SC，没有再下载打包好的子集。
+ */
+
+@font-face {
+	font-family: 'SourceHanSans';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		local('Source Han Sans SC'),
+		local('Source Han Sans CN'),
+		local('思源黑体 CN'),
+		local('Noto Sans SC'),
+		local('Noto Sans CJK SC'),
+		url('@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-400-normal.woff2')
+			format('woff2');
+}
+
+@font-face {
+	font-family: 'SourceHanSans';
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src:
+		local('Source Han Sans SC Medium'),
+		local('Source Han Sans CN Medium'),
+		local('思源黑体 CN Medium'),
+		local('Noto Sans SC Medium'),
+		local('Noto Sans CJK SC Medium'),
+		url('@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-500-normal.woff2')
+			format('woff2');
+}
+
+@font-face {
+	font-family: 'SourceHanSans';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src:
+		local('Source Han Sans SC Bold'),
+		local('Source Han Sans CN Bold'),
+		local('思源黑体 CN Bold'),
+		local('Noto Sans SC Bold'),
+		local('Noto Sans CJK SC Bold'),
+		url('@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-700-normal.woff2')
+			format('woff2');
+}
+
+/*
+ * 标题 / 引用：与「辅立靶向」App 同款的宋体、楷体。
+ *
+ * 只做引用，不下载、不打包字体文件（版权与体积原因）：
+ *   - 优先使用设备本地已安装的宋体 / 楷体（local 回退）；
+ *   - 没有本地字体时再向 CDN 拉取；
+ *   - CDN 仍不可用则退回 app.css 里的系统字体栈。
+ *
+ * __PUBLIC_FONT_BASE__ 由 vite.config.js 在构建期替换为
+ * PUBLIC_FONT_BASE（默认 https://s-chengdu.100tifen.com/app/fonts/）。
+ */
+
+@font-face {
+	font-family: 'FuuSong';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		local('SimSun'),
+		local('宋体'),
+		local('NSimSun'),
+		local('Songti SC'),
+		local('STSong'),
+		url('__PUBLIC_FONT_BASE__SimSun.ttc') format('truetype');
+}
+
+@font-face {
+	font-family: 'FuuSong';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src:
+		local('SimSun'),
+		local('宋体'),
+		local('NSimSun'),
+		local('Songti SC'),
+		local('STSong'),
+		url('__PUBLIC_FONT_BASE__SimSun.ttc') format('truetype');
+}
+
+@font-face {
+	font-family: 'FuuKai';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		local('KaiTi'),
+		local('楷体'),
+		local('STKaiti'),
+		local('Kaiti SC'),
+		url('__PUBLIC_FONT_BASE__SimKai.ttf') format('truetype');
+}
+
+@font-face {
+	font-family: 'FuuKai';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src:
+		local('KaiTi'),
+		local('楷体'),
+		local('STKaiti'),
+		local('Kaiti SC'),
+		url('__PUBLIC_FONT_BASE__SimKai.ttf') format('truetype');
+}

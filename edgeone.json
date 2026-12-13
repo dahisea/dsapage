@@ -1,0 +1,57 @@
+{
+	"buildCommand": "npm run build",
+	"installCommand": "npm install",
+	"outputDirectory": "./build",
+	"nodeVersion": "22.21.1",
+	"rewrites": [
+		{
+			"source": "/_app/immutable/*",
+			"destination": "/_app/immutable/:splat"
+		},
+		{
+			"source": "/*",
+			"destination": "/index.html"
+		}
+	],
+	"headers": [
+		{
+			"source": "/_app/immutable/*",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=31536000, immutable"
+				}
+			]
+		},
+		{
+			"source": "/favicon.svg",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=604800"
+				}
+			]
+		},
+		{
+			"source": "/*",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "no-cache, must-revalidate"
+				},
+				{
+					"key": "X-Content-Type-Options",
+					"value": "nosniff"
+				},
+				{
+					"key": "Referrer-Policy",
+					"value": "strict-origin-when-cross-origin"
+				},
+				{
+					"key": "Permissions-Policy",
+					"value": "camera=(self), microphone=(), geolocation=()"
+				}
+			]
+		}
+	]
+}
