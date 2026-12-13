@@ -1,0 +1,90 @@
+name: pages
+
+# GitHub Pages 自动发布：push 到 main 就构建并部署。
+# 仓库 Settings → Pages → Source 选 "GitHub Actions"。
+#
+# 仓库 Variables（Settings → Secrets and variables → Actions → Variables）都可选：
+#   PUBLIC_DSAPI_BASE  默认 https://ds.e.yu.ac.cn:2053（纯静态托管没有 /api 反代，必须是公网 HTTPS）
+#   PUBLIC_BASE_PATH   默认自动推导：项目页 /<repo>，*.github.io 用户页为空
+#   PUBLIC_FONT_BASE   默认留空（用内置默认 CDN）
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 推导站点子路径
+        id: base
+        run: |
+          base="${{ vars.PUBLIC_BASE_PATH }}"
+          if [ -z "$base" ]; then
+            repo="${GITHUB_REPOSITORY#*/}"
+            case "$repo" in
+              *.github.io) base="" ;;
+              *) base="/$repo" ;;
+            esac
+          fi
+          echo "path=$base" >> "$GITHUB_OUTPUT"
+          echo "站点路径: ${base:-/}"
+
+      - run: npm ci
+
+      - name: 构建
+        env:
+          PUBLIC_DSAPI_BASE: ${{ vars.PUBLIC_DSAPI_BASE || 'https://ds.e.yu.ac.cn:2053' }}
+          PUBLIC_BASE_PATH: ${{ steps.base.outputs.path }}
+          PUBLIC_FONT_BASE: ${{ vars.PUBLIC_FONT_BASE }}
+        run: npm run build
+
+      - name: 产物自检
+        run: |
+          set -e
+          test -f build/index.html
+          # GitHub Pages 靠 .nojekyll 才保留 _app/ 目录
+          test -f build/.nojekyll
+          base="${{ steps.base.outputs.path }}"
+          grep -q "${base}/_app/" build/index.html
+          if grep -rIl '127\.0\.0\.1:[0-9]' build/ ; then
+            echo "::error::产物里写死了本机地址"
+            exit 1
+          fi
+          grep -q "${{ vars.PUBLIC_DSAPI_BASE || 'https://ds.e.yu.ac.cn:2053' }}" build/_app/immutable/nodes/*.js
+          echo "产物自检通过（${base:-/}）"
+
+      - uses: actions/configure-pages@v5
+        with:
+          # 仓库还没开 Pages 时自动开启（Source = GitHub Actions）
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
