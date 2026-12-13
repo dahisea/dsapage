@@ -1,0 +1,1 @@
+export const env={"PUBLIC_BASE_PATH":"/dsapage","PUBLIC_DSAPI_BASE":"https://ds.e.yu.ac.cn:2053"}
