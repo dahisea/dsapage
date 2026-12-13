@@ -146,31 +146,47 @@ GitHub Pages 是纯静态托管，**不能反代 `/api`**，所以 `PUBLIC_DSAPI
 
 后两种不需要改代码：发布脚本 / Actions 会自动把 `PUBLIC_BASE_PATH` 设成 `/<repo>`。
 
-### 2.5.2 用 Actions 发布（推荐）
+> **自定义域名要按根路径构建**。把 Pages 绑到 `dw.yu.ac.cn` 之后，站点在域名根下，
+> 但 `-Mode ghpages -BasePath /dsapage` 生成的产物引用 `/dsapage/_app/...` → 全部 404 → **白屏**。
+> 判据：`curl http://你的域/ | grep -o '/[^"]*/_app/'` 应该只看到 `/_app/`。
 
-仓库里已带 [`.github/workflows/pages.yml`](../.github/workflows/pages.yml)：
-
-1. 把 `dsapage/` 目录推成一个 GitHub 仓库（`main` 分支）；
-2. 仓库 **Settings → Secrets and variables → Actions → Variables** 加：
-   - `PUBLIC_DSAPI_BASE`（**必填**，如 `https://api.example.com`，不要带 `/api`）
-   - `PUBLIC_BASE_PATH`（可选；留空则自动按仓库名推导）
-   - `PUBLIC_FONT_BASE`（可选）
-3. 仓库 **Settings → Pages → Source** 选 **GitHub Actions**；
-4. push 到 `main`，Actions 会自动构建并部署；产物自检会拦住“写死 `127.0.0.1`”“缺 `.nojekyll`”“子路径没生效”。
-
-首次发布后记得在 Pages 页面勾 **Enforce HTTPS**。
-
-### 2.5.3 手动发布（不用 Actions）
+### 2.5.2 一条命令发布（默认方式：`gh-pages` 分支）
 
 ```powershell
-# 项目页： -BasePath /<仓库名>   用户页/自定义域名：不加 -BasePath
-npm run release -- -Mode ghpages -ApiBase https://api.example.com -BasePath /dsapage
+npm run deploy
+# 等价于：构建 -> 同步 build/ 到 ../dsapage-pages -> git commit -> neko push -p dsapage-pages
+
+npm run deploy -- -ApiBase https://ds.e.yu.ac.cn:2053   # 换后端地址
+npm run deploy -- -NoSource                            # 只发页面，不做源码提交
 ```
 
-产物 `dist/dsapage-ghpages-<时间戳>.zip`，解压后两种用法：
+要点：
 
-- push 到 `gh-pages` 分支，Pages Source 选该分支；
-- 或提交到仓库的 `docs/` 目录，Pages Source 选 `/docs`。
+- 产物仓库默认是 `~/Documents/dsapage-pages`，`git remote` 指向同一个 GitHub 仓库、分支 `gh-pages`；
+- **`CNAME` 会被保留**（自定义域名就靠它；robocopy `/MIR` 会删掉它，所以脚本单独写回）；
+- 推送用 Neko CLI（`neko push -p dsapage-pages`），不读明文 token；
+- 自定义域名走**根路径**（`-BasePath` 留空），项目页才需要 `/<repo>`。
+- Pages 缓存 `max-age=600`：推完最多等 10 分钟才在浏览器看到新版本。
+
+Pages 那边的设置只需做一次：**Settings → Pages → Source = Deploy from a branch → `gh-pages` /(root)**，
+再勾 **Enforce HTTPS**。
+
+### 2.5.3 可选：push 即部署（GitHub Actions）
+
+仓库里没有直接放 `.github/workflows/pages.yml`，因为**推送 workflow 文件需要 token 具备 `workflow` 权限**
+（Neko 里的 `dahisea` token 只有 `repo`，GitHub 会拒绝：
+`refusing to allow an OAuth App to create or update workflow ... without workflow scope`）。
+
+想启用，两条路：
+
+1. 给账号补权限：`neko account reauth`（浏览器登录时勾上 `workflow`）或 `neko account token` 换一个有
+   `workflow` 的新 PAT；然后把 [pages-workflow.yml](pages-workflow.yml) 复制成
+   `.github/workflows/pages.yml`，提交推送即可。
+2. 直接网页新建：把 [pages-workflow.yml](pages-workflow.yml) 的内容贴进
+   `https://github.com/<你>/dsapage/new/main/.github/workflows/pages.yml`。
+
+工作流里已经做到：API 地址默认 `https://ds.e.yu.ac.cn:2053`（仓库变量可覆盖）、子路径按仓库名自动推导、
+构建产物自检（写死本机地址 / 缺 `.nojekyll` / 子路径没生效都会直接失败）、自动开启 Pages。
 
 ### 2.5.4 DSAPI 侧（和 B 一样的硬要求，但 Origin 容易写错）
 

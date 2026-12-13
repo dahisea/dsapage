@@ -90,8 +90,9 @@ npm run release -- -Mode ghpages -ApiBase https://api.example.com -BasePath /dsa
 
 产物落在 `dist/dsapage-<mode>-<时间戳>.zip`，脚本会打印 SHA256 并校验产物里没有写死本机地址。
 完整部署步骤（两套拓扑、公网加固清单、验收、回滚）见 **[docs/DEPLOY.md](docs/DEPLOY.md)**。
-GitHub Pages 还有现成的 Actions（[.github/workflows/pages.yml](.github/workflows/pages.yml)）：
-仓库变量填 `PUBLIC_DSAPI_BASE` 即可，`_app` 所需的 `.nojekyll` 与项目页子路径都会自动处理。
+GitHub Pages 一条命令发布：`npm run deploy`（构建 → 同步到 `gh-pages` → 用 Neko 推送）。
+想改成 push 即部署，把 [docs/pages-workflow.yml](docs/pages-workflow.yml) 复制成
+`.github/workflows/pages.yml`（需要 token 有 `workflow` 权限）。
 API 域名还没就绪时也能先上线：页面「设置 → 接口地址」可以现场填（存本机，按设备生效）；
 但 HTTPS 页面不能调 `http://内网IP`（混合内容），内网联调请用同源构建 + 局域网托管。
 
